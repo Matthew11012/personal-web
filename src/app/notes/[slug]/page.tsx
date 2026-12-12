@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXContent } from "@content-collections/mdx/react";
 import { Reveal } from "@/components/reveal";
-import { MarginNote } from "@/components/margin-note";
+import { Backlinks, MarginNote } from "@/components/margin-note";
 import { STAGE_LABEL, STAGE_SYMBOL } from "@/components/stage-pip";
 import { createMdxComponents } from "@/components/mdx-components";
+import { StampLinks } from "@/components/stamp-links";
 import { getAdjacentNotes, getAllNotes, getNote } from "@/lib/content";
 import { getPlot } from "@/lib/plots";
 
@@ -80,13 +81,37 @@ export default async function NotePage({
         <span>{note.readTime}</span>
       </div>
 
-      <div className="mt-[clamp(36px,5vw,52px)] grid grid-cols-1 gap-[clamp(32px,5vw,72px)] md:grid-cols-[minmax(0,1fr)_minmax(0,clamp(200px,22vw,300px))]">
-        <article className="prose-body max-w-[70ch] text-ink">
+      {note.plotSlug === "life" ? (
+        /* Life notes read as a scrapbook: one centred column, Stamps hung in
+           the gutters beside their paragraph (globals.css, .scrapbook). The
+           margin line rides in the right gutter like a pencilled note, so the
+           aside goes and its backlinks move under the article. */
+        <article className="scrapbook prose-body mt-[clamp(36px,5vw,56px)] text-ink">
+          {/* First, so the stamps (positioned, later) paint over the line's end. */}
+          <StampLinks />
+          <div className="stamp-anchor scrapbook-note" data-side="right">
+            {/* Plain wrapper: the gutter offset is in `ch`, which must resolve
+                at the prose size, not margin-copy's 14px. */}
+            <div>
+              <p className="margin-copy -rotate-[1.5deg] text-dim">{note.margin}</p>
+            </div>
+          </div>
           <MDXContent code={note.mdx} components={mdxComponents} />
+          {note.backlinks.length > 0 && (
+            <div className="mt-10 border-t border-rule pt-5">
+              <Backlinks backlinks={note.backlinks} />
+            </div>
+          )}
         </article>
+      ) : (
+        <div className="mt-[clamp(36px,5vw,52px)] grid grid-cols-1 gap-[clamp(32px,5vw,72px)] md:grid-cols-[minmax(0,1fr)_minmax(0,clamp(200px,22vw,300px))]">
+          <article className="prose-body max-w-[70ch] text-ink">
+            <MDXContent code={note.mdx} components={mdxComponents} />
+          </article>
 
-        <MarginNote margin={note.margin} backlinks={note.backlinks} />
-      </div>
+          <MarginNote margin={note.margin} backlinks={note.backlinks} />
+        </div>
+      )}
 
       <div className="label-mono mt-[clamp(40px,6vw,56px)] flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t border-hair pt-5 tracking-[0.12em] text-faint">
         {older && (

@@ -643,3 +643,27 @@ it, so text on a new panel needs no fresh contrast work.
 Sweep for missed containers by walking the rendered DOM for boxes over 40x24
 that are filled or fully bordered and still at `borderTopLeftRadius: 0px` -
 grepping for `rounded-` misses anything styled indirectly.
+
+## Life notes: scrapbook layout + note photos
+
+`notes/[slug]/page.tsx` branches on `plotSlug === "life"` into a `.scrapbook`
+grid (globals.css, `@layer components`); every other plot keeps article +
+`MarginNote`. MDX `<Stamp>` / `<Photo>` live in `src/components/note-photos.tsx`,
+registered in the shared MDX map, so they also render (inline, static) on
+`/work`. No `src` → labelled placeholder. `<Photo slides={[{src, alt, caption}]} />`
+turns the wide photo into a scroll-snap carousel (`photo-carousel.tsx`):
+slides are server-rendered children, the client part only tracks the index
+from `scrollLeft`, so swipe, buttons and keys all update the caption.
+
+Traps hit building it:
+- **Grid auto-placement attaches a column-3 item to the row of the element
+  BEFORE it** (the cursor only moves forward). So gutter anchors span
+  `1 / -1` at zero height and offset the print with
+  `calc(50% + 31ch + var(--gap))` instead of sitting in columns 1/3. Any `ch`
+  in that offset must resolve on an element at the prose font-size — wrap
+  smaller text (margin-copy is 14px) in a plain div.
+- **Don't put z-index on the anchor.** It makes each anchor a stacking
+  context and traps `Draggable`'s raise-on-grab inside it.
+- `Draggable` keeps `position` in CSS, not inline, so the gutter rule can
+  override it to `absolute`. Drag is pointer events, not motion `drag` —
+  providers load `domAnimation`, which has no drag feature.
