@@ -29,6 +29,8 @@ export function Draggable({ tilt, label, className = "", onTap, linkId, children
   const [lifted, setLifted] = useState(false);
   const [z, setZ] = useState<number>();
   const grab = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null);
+  // Set on a release that didn't move; the click that follows does the tap.
+  const tapped = useRef(false);
 
   const raise = () => setZ(++topZ);
 
@@ -63,14 +65,20 @@ export function Draggable({ tilt, label, className = "", onTap, linkId, children
         if (Math.hypot(dx, dy) > TAP_SLOP) g.moved = true;
         setPos({ x: g.x + dx, y: g.y + dy });
       }}
-      onPointerUp={(e) => {
+      onPointerUp={() => {
         const g = grab.current;
         grab.current = null;
         setLifted(false);
-        if (g && !g.moved && onTap) {
-          setPos({ x: g.x, y: g.y }); // undo the sub-slop jitter
-          onTap(e.currentTarget);
-        }
+        tapped.current = !!g && !g.moved;
+        if (tapped.current) setPos({ x: g!.x, y: g!.y }); // undo the sub-slop jitter
+      }}
+      // Tap fires on click, not pointerup: on touch the browser sends the
+      // click to whatever is under the finger after release, which would be
+      // the zoom dialog if it had already opened, closing it at once.
+      onClick={(e) => {
+        if (!tapped.current || !onTap) return;
+        tapped.current = false;
+        onTap(e.currentTarget);
       }}
       onPointerCancel={() => {
         grab.current = null;
