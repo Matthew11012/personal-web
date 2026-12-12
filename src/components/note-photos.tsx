@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Draggable } from "./draggable";
+import { PhotoCarousel } from "./photo-carousel";
 
 /** Image fill, or a labelled placeholder when there is no src yet so notes can
  * be written before the photos exist. Parent must size the box (aspect-ratio). */
@@ -43,21 +44,45 @@ export function Stamp({ src, alt, caption, side = "left", tilt, offset }: StampP
   );
 }
 
-export interface PhotoProps {
+export interface Slide {
   src?: string;
   alt: string;
   caption?: string;
-  ratio?: string;
 }
 
-export function Photo({ src, alt, caption, ratio = "16/9" }: PhotoProps) {
+/** One photo (`src`/`alt`/`caption`), or a carousel when `slides` is given;
+ * each slide's caption replaces the subtext as it comes into view. */
+export type PhotoProps = { ratio?: string } & (
+  | (Slide & { slides?: never })
+  | { slides: Slide[]; src?: never; alt?: never; caption?: never }
+);
+
+const PHOTO_SIZES = "(min-width: 1024px) 62ch, 100vw";
+
+export function Photo({ ratio = "16/9", ...props }: PhotoProps) {
+  if (props.slides) {
+    const { slides } = props;
+    return (
+      <PhotoCarousel
+        captions={slides.map((s) => s.caption)}
+        ratio={ratio}
+        label={`${slides.length} photos`}
+      >
+        {slides.map((s, i) => (
+          <Pic key={i} src={s.src} alt={s.alt} sizes={PHOTO_SIZES} />
+        ))}
+      </PhotoCarousel>
+    );
+  }
+
+  const { src, alt, caption } = props;
   return (
     <figure className="mb-[30px] mt-[34px]">
       <div
         className="relative overflow-hidden rounded-[22px]"
         style={{ aspectRatio: ratio }}
       >
-        <Pic src={src} alt={alt} sizes="(min-width: 1024px) 62ch, 100vw" />
+        <Pic src={src} alt={alt} sizes={PHOTO_SIZES} />
       </div>
       {caption && (
         <figcaption className="mt-[10px] font-mono text-[11px] tracking-[0.06em] text-faint">

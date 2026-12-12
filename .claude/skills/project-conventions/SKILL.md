@@ -650,7 +650,10 @@ grepping for `rounded-` misses anything styled indirectly.
 grid (globals.css, `@layer components`); every other plot keeps article +
 `MarginNote`. MDX `<Stamp>` / `<Photo>` live in `src/components/note-photos.tsx`,
 registered in the shared MDX map, so they also render (inline, static) on
-`/work`. No `src` → labelled placeholder.
+`/work`. No `src` → labelled placeholder. `<Photo slides={[{src, alt, caption}]} />`
+turns the wide photo into a scroll-snap carousel (`photo-carousel.tsx`):
+slides are server-rendered children, the client part only tracks the index
+from `scrollLeft`, so swipe, buttons and keys all update the caption.
 
 Traps hit building it:
 - **Grid auto-placement attaches a column-3 item to the row of the element
