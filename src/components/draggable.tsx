@@ -11,17 +11,22 @@ interface DraggableProps {
   /** Accessible name; a drag hint is appended. */
   label: string;
   className?: string;
+  /** Called on a click that didn't move the photo (or Enter/Space), with the wrapper element. */
+  onTap?: (el: HTMLElement) => void;
   children: React.ReactNode;
 }
+
+// Movement under this many px between press and release counts as a click.
+const TAP_SLOP = 4;
 
 /** Pointer-draggable, keyboard-movable wrapper. Position is state only and
  * resets on reload. Not motion's drag: the providers load domAnimation, which
  * has no drag feature. The settle transition lives in CSS (.draggable). */
-export function Draggable({ tilt, label, className = "", children }: DraggableProps) {
+export function Draggable({ tilt, label, className = "", onTap, children }: DraggableProps) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [lifted, setLifted] = useState(false);
   const [z, setZ] = useState<number>();
-  const grab = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const grab = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null);
 
   const raise = () => setZ(++topZ);
 
@@ -29,7 +34,7 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
     <div
       role="group"
       tabIndex={0}
-      aria-label={`${label} (drag or use arrow keys to move)`}
+      aria-label={`${label} (${onTap ? "click to enlarge, " : ""}drag or use arrow keys to move)`}
       className={`draggable ${className}`}
       data-lifted={lifted || undefined}
       style={
@@ -43,17 +48,26 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
       onPointerDown={(e) => {
         if (e.button !== 0 || !e.isPrimary) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        grab.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
+        grab.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y, moved: false };
         setLifted(true);
         raise();
       }}
       onPointerMove={(e) => {
         const g = grab.current;
-        if (g) setPos({ x: g.x + e.clientX - g.px, y: g.y + e.clientY - g.py });
+        if (!g) return;
+        const dx = e.clientX - g.px;
+        const dy = e.clientY - g.py;
+        if (Math.hypot(dx, dy) > TAP_SLOP) g.moved = true;
+        setPos({ x: g.x + dx, y: g.y + dy });
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
+        const g = grab.current;
         grab.current = null;
         setLifted(false);
+        if (g && !g.moved && onTap) {
+          setPos({ x: g.x, y: g.y }); // undo the sub-slop jitter
+          onTap(e.currentTarget);
+        }
       }}
       onPointerCancel={() => {
         grab.current = null;
@@ -62,6 +76,11 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
       onKeyDown={(e) => {
         // Leave browser shortcuts (Alt+Left = Back) alone.
         if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (onTap && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onTap(e.currentTarget);
+          return;
+        }
         if (e.key === "Escape") {
           setPos({ x: 0, y: 0 });
           return;

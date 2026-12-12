@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Draggable } from "./draggable";
+import { StampZoom } from "./stamp-zoom";
 import { PhotoCarousel } from "./photo-carousel";
 
 /** Image fill, or a labelled placeholder when there is no src yet so notes can
@@ -32,14 +32,14 @@ export function Stamp({ src, alt, caption, side = "left", tilt, offset }: StampP
       data-side={side}
       style={{ "--offset": `${offset ?? 0}px` } as React.CSSProperties}
     >
-      <Draggable tilt={tilt ?? (side === "left" ? -5 : 5)} label={alt}>
+      <StampZoom src={src} alt={alt} caption={caption} tilt={tilt ?? (side === "left" ? -5 : 5)}>
         <div className="stamp">
           <div className="relative aspect-[4/5] w-full overflow-hidden">
             <Pic src={src} alt={alt} sizes="200px" />
           </div>
           {caption && <small>{caption}</small>}
         </div>
-      </Draggable>
+      </StampZoom>
     </div>
   );
 }
