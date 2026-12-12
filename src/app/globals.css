@@ -53,6 +53,8 @@
      Call sites use `rounded-[var(--corner)]`. */
   --corner: 10px;
   --corner-sm: 6px;
+  /* Stamp paper. Stays light in dark mode (a print on cream stock). */
+  --paper: #fbf8f1;
 }
 
 .dark {
@@ -70,6 +72,7 @@
   --gardener: #9a8636;
   --link: #b0573f;
   --link-hover: #8f4227;
+  --paper: #efe8d9;
 }
 
 @theme inline {
@@ -399,4 +402,71 @@ button:active {
   font-size: 11px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
+}
+
+/* Note photo primitives (Stamp / Photo / Draggable). Layered so Tailwind
+   utilities on the same elements still win. */
+@layer components {
+  /* Perforated edge via radial-gradient mask; the draggable wrapper carries
+     the shadow because this mask would clip it. */
+  .stamp {
+    --r: 5px;
+    background: var(--paper);
+    padding: calc(var(--r) * 2.4);
+    -webkit-mask:
+      radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+    mask:
+      radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  }
+  /* Paper stays light in both themes, so the caption is always dark ink. */
+  .stamp small {
+    display: block;
+    margin-top: 6px;
+    text-align: center;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #5b564d;
+  }
+
+  .draggable {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--tilt, 0deg)) scale(var(--s, 1));
+    filter: drop-shadow(0 2px 3px rgba(40, 30, 10, 0.18)) drop-shadow(0 8px 14px rgba(40, 30, 10, 0.12));
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+      filter 0.2s;
+  }
+  .draggable:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+  }
+  .draggable[data-lifted] {
+    --s: 1.05;
+    cursor: grabbing;
+    transition: filter 0.2s;
+    filter: drop-shadow(0 6px 8px rgba(40, 30, 10, 0.22)) drop-shadow(0 22px 30px rgba(40, 30, 10, 0.18));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .draggable {
+      transition: none;
+    }
+  }
+
+  /* Default placement: a small block in the prose column. The Life layout
+     (unit 2) repositions it into the gutters. */
+  .stamp-anchor {
+    display: block;
+    width: min(170px, 45%);
+    margin: 8px 0 24px;
+  }
+  .stamp-anchor[data-side="right"] {
+    margin-left: auto;
+  }
 }
