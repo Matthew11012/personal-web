@@ -2,6 +2,18 @@
 
 import { Children, useRef, useState } from "react";
 
+/* Chevron cursors showing which way a click pages: a light stroke over a
+   dark halo so it reads on any photo. 32px, hotspot at the centre; the
+   keyword after the url is the fallback if SVG cursors are refused. */
+const chevron = (d: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='${d}' stroke='rgba(20,16,10,.55)' stroke-width='5'/><path d='${d}' stroke='#fffaf0' stroke-width='2.25'/></svg>`,
+  )}") 16 16`;
+const CHEVRON_CURSOR = {
+  prev: `${chevron("M19 8 11 16l8 8")}, w-resize`,
+  next: `${chevron("M13 8l8 8-8 8")}, e-resize`,
+};
+
 /** Scroll-snap track for a multi-photo `<Photo slides>`. The slides arrive
  * server-rendered as children; this only tracks which one is in view, so the
  * caption and counter follow it. Swipe/trackpad/arrow keys are the browser's
@@ -64,7 +76,7 @@ export function PhotoCarousel({
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[22px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           aspectRatio: ratio,
-          cursor: canGo(half) ? (half === "prev" ? "w-resize" : "e-resize") : undefined,
+          cursor: half && canGo(half) ? CHEVRON_CURSOR[half] : undefined,
         }}
       >
         {Children.map(children, (slide, i) => (
