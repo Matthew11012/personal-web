@@ -29,6 +29,17 @@ export function PhotoCarousel({
     t.scrollTo({ left: n * t.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
 
+  /* Which half of the photo the pointer is over: a click there pages that
+     way. Handled on the track itself, not overlay buttons, so touch swipes
+     still reach the scroll container (a swipe never fires a click). */
+  const [half, setHalf] = useState<"prev" | "next" | null>(null);
+  const halfAt = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.clientX - r.left < r.width / 2 ? "prev" : "next";
+  };
+  const canGo = (h: "prev" | "next" | null) =>
+    h === "prev" ? index > 0 : h === "next" ? index < count - 1 : false;
+
   const button =
     "px-1.5 text-faint hover:text-ink disabled:opacity-30 disabled:hover:text-faint";
 
@@ -44,8 +55,17 @@ export function PhotoCarousel({
           const t = e.currentTarget;
           setIndex(Math.round(t.scrollLeft / t.clientWidth));
         }}
+        onMouseMove={(e) => setHalf(halfAt(e))}
+        onMouseLeave={() => setHalf(null)}
+        onClick={(e) => {
+          const h = halfAt(e);
+          if (canGo(h)) go(index + (h === "prev" ? -1 : 1));
+        }}
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[22px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={{ aspectRatio: ratio }}
+        style={{
+          aspectRatio: ratio,
+          cursor: canGo(half) ? (half === "prev" ? "w-resize" : "e-resize") : undefined,
+        }}
       >
         {Children.map(children, (slide, i) => (
           <div
