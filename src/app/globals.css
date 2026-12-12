@@ -501,10 +501,12 @@ button:active {
     .scrapbook > * {
       grid-column: 2;
     }
+    /* No z-index here: it would make each anchor a stacking context and trap
+       Draggable's raise-on-grab inside it, so the last-touched print could
+       not rise above a print from another anchor. */
     .scrapbook > .stamp-anchor {
       grid-column: 1 / -1;
       position: relative;
-      z-index: 2;
       width: auto;
       height: 0;
       margin: 0;
@@ -519,7 +521,7 @@ button:active {
       right: auto;
       left: calc(50% + 31ch + var(--gap) - 12px);
     }
-    .scrapbook > .scrapbook-note > * {
+    .scrapbook > .stamp-anchor.scrapbook-note[data-side] > * {
       left: calc(50% + 31ch + var(--gap));
       width: 220px;
     }

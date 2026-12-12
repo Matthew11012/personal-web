@@ -27,7 +27,7 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
 
   return (
     <div
-      role="img"
+      role="group"
       tabIndex={0}
       aria-label={`${label} (drag or use arrow keys to move)`}
       className={`draggable ${className}`}
@@ -41,6 +41,7 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
         } as React.CSSProperties
       }
       onPointerDown={(e) => {
+        if (e.button !== 0 || !e.isPrimary) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         grab.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
         setLifted(true);
@@ -59,6 +60,8 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
         setLifted(false);
       }}
       onKeyDown={(e) => {
+        // Leave browser shortcuts (Alt+Left = Back) alone.
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.key === "Escape") {
           setPos({ x: 0, y: 0 });
           return;
