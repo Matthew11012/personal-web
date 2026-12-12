@@ -16,6 +16,8 @@ function Pic({ src, alt, sizes }: { src?: string; alt: string; sizes: string }) 
 }
 
 export interface StampProps {
+  /** Lets a <Mark to="..."> in the text point at this stamp. */
+  id?: string;
   src?: string;
   alt: string;
   caption?: string;
@@ -25,14 +27,14 @@ export interface StampProps {
   offset?: number;
 }
 
-export function Stamp({ src, alt, caption, side = "left", tilt, offset }: StampProps) {
+export function Stamp({ id, src, alt, caption, side = "left", tilt, offset }: StampProps) {
   return (
     <div
       className="stamp-anchor"
       data-side={side}
       style={{ "--offset": `${offset ?? 0}px` } as React.CSSProperties}
     >
-      <StampZoom src={src} alt={alt} caption={caption} tilt={tilt ?? (side === "left" ? -5 : 5)}>
+      <StampZoom id={id} src={src} alt={alt} caption={caption} tilt={tilt ?? (side === "left" ? -5 : 5)}>
         <div className="stamp">
           <div className="relative aspect-[4/5] w-full overflow-hidden">
             <Pic src={src} alt={alt} sizes="200px" />
@@ -41,6 +43,16 @@ export function Stamp({ src, alt, caption, side = "left", tilt, offset }: StampP
         </div>
       </StampZoom>
     </div>
+  );
+}
+
+/** A phrase in the text that a Stamp illustrates: `<Mark to="stairwell">…</Mark>`
+ * pairs with `<Stamp id="stairwell" />`. StampLinks draws the line between them. */
+export function Mark({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <mark className="stamp-ref" data-stamp-ref={to}>
+      {children}
+    </mark>
   );
 }
 

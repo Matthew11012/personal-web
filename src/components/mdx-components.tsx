@@ -1,5 +1,5 @@
 import type { MDXComponents } from "mdx/types";
-import { Photo, Stamp } from "./note-photos";
+import { Mark, Photo, Stamp } from "./note-photos";
 
 /** Styles the elements a compiled note body can produce so they keep the
  * phase 1 look: JetBrains Mono uppercase section accents, prose paragraphs, and
@@ -22,6 +22,7 @@ export function createMdxComponents(accent: string): MDXComponents {
   return {
     Stamp,
     Photo,
+    Mark,
     h2: section,
     h3: section,
     p: (props) => <p className="mb-[26px] last:mb-0" {...props} />,

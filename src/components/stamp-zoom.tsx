@@ -10,6 +10,7 @@ interface StampZoomProps {
   alt: string;
   caption?: string;
   tilt: number;
+  id?: string;
   /** The thumbnail stamp, rendered by the server. */
   children: React.ReactNode;
 }
@@ -29,7 +30,7 @@ const duration = () =>
  * the screen at the photo's own aspect ratio over a dimmed page. A click
  * anywhere (or Escape) flies it back. Native <dialog> gives the top layer,
  * focus handling and Escape; the flight is a FLIP via the Web Animations API. */
-export function StampZoom({ src, alt, caption, tilt, children }: StampZoomProps) {
+export function StampZoom({ src, alt, caption, tilt, id, children }: StampZoomProps) {
   const [zoom, setZoom] = useState<Zoom | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -114,7 +115,7 @@ export function StampZoom({ src, alt, caption, tilt, children }: StampZoomProps)
   return (
     <>
       {/* opacity, not visibility: a hidden element can't take focus back when the dialog closes */}
-      <Draggable tilt={tilt} label={alt} onTap={open} className={zoom ? "opacity-0" : ""}>
+      <Draggable tilt={tilt} label={alt} linkId={id} onTap={open} className={zoom ? "opacity-0" : ""}>
         {children}
       </Draggable>
       {/* Portalled to <body>, outside Draggable in the React tree too, so

@@ -6,6 +6,7 @@ import { Reveal } from "@/components/reveal";
 import { Backlinks, MarginNote } from "@/components/margin-note";
 import { STAGE_LABEL, STAGE_SYMBOL } from "@/components/stage-pip";
 import { createMdxComponents } from "@/components/mdx-components";
+import { StampLinks } from "@/components/stamp-links";
 import { getAdjacentNotes, getAllNotes, getNote } from "@/lib/content";
 import { getPlot } from "@/lib/plots";
 
@@ -86,6 +87,8 @@ export default async function NotePage({
            margin line rides in the right gutter like a pencilled note, so the
            aside goes and its backlinks move under the article. */
         <article className="scrapbook prose-body mt-[clamp(36px,5vw,56px)] text-ink">
+          {/* First, so the stamps (positioned, later) paint over the line's end. */}
+          <StampLinks />
           <div className="stamp-anchor scrapbook-note" data-side="right">
             {/* Plain wrapper: the gutter offset is in `ch`, which must resolve
                 at the prose size, not margin-copy's 14px. */}

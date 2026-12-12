@@ -13,6 +13,8 @@ interface DraggableProps {
   className?: string;
   /** Called on a click that didn't move the photo (or Enter/Space), with the wrapper element. */
   onTap?: (el: HTMLElement) => void;
+  /** Stamp id that a <Mark to> can point at (read by StampLinks). */
+  linkId?: string;
   children: React.ReactNode;
 }
 
@@ -22,7 +24,7 @@ const TAP_SLOP = 4;
 /** Pointer-draggable, keyboard-movable wrapper. Position is state only and
  * resets on reload. Not motion's drag: the providers load domAnimation, which
  * has no drag feature. The settle transition lives in CSS (.draggable). */
-export function Draggable({ tilt, label, className = "", onTap, children }: DraggableProps) {
+export function Draggable({ tilt, label, className = "", onTap, linkId, children }: DraggableProps) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [lifted, setLifted] = useState(false);
   const [z, setZ] = useState<number>();
@@ -36,6 +38,7 @@ export function Draggable({ tilt, label, className = "", onTap, children }: Drag
       tabIndex={0}
       aria-label={`${label} (${onTap ? "click to enlarge, " : ""}drag or use arrow keys to move)`}
       className={`draggable ${className}`}
+      data-stamp={linkId}
       data-lifted={lifted || undefined}
       style={
         {
