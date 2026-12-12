@@ -433,6 +433,9 @@ button:active {
   }
 
   .draggable {
+    /* relative so the inline z-index applies; the Life gutters override it
+       with absolute, which is why this lives here and not inline. */
+    position: relative;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -468,5 +471,57 @@ button:active {
   }
   .stamp-anchor[data-side="right"] {
     margin-left: auto;
+  }
+
+  /* Life notes (notes/[slug]/page.tsx). Narrow: one centred column, stamps
+     sit between paragraphs at their side. `ch` is safe here because this
+     element carries .prose-body's font-size itself. */
+  .scrapbook {
+    max-width: 62ch;
+    margin-inline: auto;
+  }
+
+  /* Wide: three tracks, prose in the middle. A stamp anchor spans the whole
+     row at zero height, so it sits on its own empty row directly above the
+     paragraph that follows it and the text never reflows. (Placing anchors in
+     column 1 or 3 instead fails: auto-placement puts a column-3 item on the
+     row of the element BEFORE it.) The print is then offset into its gutter:
+     the prose track's edge is 50% ∓ (31ch + gap), and it overlaps that edge by
+     12px. `ch` matches the track's because the anchor inherits the same
+     font-size. 1200px rather than lg: at lg the side rail leaves ~70px
+     gutters, too narrow for a print. */
+  @media (min-width: 1200px) {
+    .scrapbook {
+      --gap: clamp(24px, 3vw, 48px);
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 62ch) minmax(0, 1fr);
+      column-gap: var(--gap);
+    }
+    .scrapbook > * {
+      grid-column: 2;
+    }
+    .scrapbook > .stamp-anchor {
+      grid-column: 1 / -1;
+      position: relative;
+      z-index: 2;
+      width: auto;
+      height: 0;
+      margin: 0;
+    }
+    .scrapbook > .stamp-anchor > * {
+      position: absolute;
+      top: var(--offset, 0px);
+      right: calc(50% + 31ch + var(--gap) - 12px);
+      width: clamp(130px, 11vw, 180px);
+    }
+    .scrapbook > .stamp-anchor[data-side="right"] > * {
+      right: auto;
+      left: calc(50% + 31ch + var(--gap) - 12px);
+    }
+    .scrapbook > .scrapbook-note > * {
+      left: calc(50% + 31ch + var(--gap));
+      width: 220px;
+    }
   }
 }

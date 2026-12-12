@@ -37,7 +37,6 @@ export function Draggable({ tilt, label, className = "", children }: DraggablePr
           "--x": `${pos.x}px`,
           "--y": `${pos.y}px`,
           "--tilt": `${tilt}deg`,
-          position: "relative",
           zIndex: z,
         } as React.CSSProperties
       }
