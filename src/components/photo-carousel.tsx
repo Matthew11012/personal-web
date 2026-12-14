@@ -49,6 +49,8 @@ export function PhotoCarousel({
     const r = e.currentTarget.getBoundingClientRect();
     return e.clientX - r.left < r.width / 2 ? "prev" : "next";
   };
+  // A video's own controls take its clicks, so it doesn't page or show a chevron.
+  const onVideo = (e: React.MouseEvent) => !!(e.target as Element).closest("video");
   const canGo = (h: "prev" | "next" | null) =>
     h === "prev" ? index > 0 : h === "next" ? index < count - 1 : false;
 
@@ -67,9 +69,10 @@ export function PhotoCarousel({
           const t = e.currentTarget;
           setIndex(Math.round(t.scrollLeft / t.clientWidth));
         }}
-        onMouseMove={(e) => setHalf(halfAt(e))}
+        onMouseMove={(e) => setHalf(onVideo(e) ? null : halfAt(e))}
         onMouseLeave={() => setHalf(null)}
         onClick={(e) => {
+          if (onVideo(e)) return;
           const h = halfAt(e);
           if (canGo(h)) go(index + (h === "prev" ? -1 : 1));
         }}
