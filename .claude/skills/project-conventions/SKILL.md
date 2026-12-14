@@ -675,3 +675,10 @@ the transform's `extractChapters` reads the same titles from the raw MDX for
 the index nav (shown at 2+ chapters, outside the article so the grid doesn't
 grab it). The two count independently: ATX `##` only. Changing the plugin
 means bumping the `#chapters-vN` tag in the compileMDX cache key.
+
+Note media: every Stamp/Photo/slide renders through `Pic` (note-photos.tsx), so a
+new media kind belongs there. Video is detected by `src` extension (`isVideo`),
+which must stay in that server file: a helper exported from a "use client"
+module can't be called from a server component. A stamp zoom's video plays
+unmuted only because `play()` runs in the click's layout effect (inside user
+activation). Moving it to a plain effect or a timeout loses the sound.
