@@ -659,7 +659,7 @@ Traps hit building it:
 - **Grid auto-placement attaches a column-3 item to the row of the element
   BEFORE it** (the cursor only moves forward). So gutter anchors span
   `1 / -1` at zero height and offset the print with
-  `calc(50% + 31ch + var(--gap))` instead of sitting in columns 1/3. Any `ch`
+  `calc(50% + var(--measure) / 2 + var(--gap))` instead of sitting in columns 1/3. Any `ch`
   in that offset must resolve on an element at the prose font-size — wrap
   smaller text (margin-copy is 14px) in a plain div.
 - **Don't put z-index on the anchor.** It makes each anchor a stacking
