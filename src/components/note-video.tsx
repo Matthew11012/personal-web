@@ -42,7 +42,9 @@ export function NoteVideo({
       ref={ref}
       src={src}
       poster={poster}
-      aria-label={label}
+      // A stamp thumbnail sits inside Draggable, which already carries the label.
+      aria-label={ambient ? undefined : label}
+      aria-hidden={ambient || undefined}
       playsInline
       preload="metadata"
       muted={ambient}
