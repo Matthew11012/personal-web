@@ -7,6 +7,9 @@ import { Draggable } from "./draggable";
 
 interface StampZoomProps {
   src?: string;
+  /** src is a video: the zoom plays it with sound. */
+  video?: boolean;
+  poster?: string;
   alt: string;
   caption?: string;
   tilt: number;
@@ -30,16 +33,23 @@ const duration = () =>
  * the screen at the photo's own aspect ratio over a dimmed page. A click
  * anywhere (or Escape) flies it back. Native <dialog> gives the top layer,
  * focus handling and Escape; the flight is a FLIP via the Web Animations API. */
-export function StampZoom({ src, alt, caption, tilt, id, children }: StampZoomProps) {
+export function StampZoom({ src, video, poster, alt, caption, tilt, id, children }: StampZoomProps) {
   const [zoom, setZoom] = useState<Zoom | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const card = useRef<HTMLDivElement>(null);
+  const clip = useRef<HTMLVideoElement>(null);
   const closing = useRef(false);
 
   const open = (from: HTMLElement) => {
-    // The thumbnail is already loaded, so its natural size gives the real ratio.
+    // The thumbnail is already loaded, so its natural size gives the real ratio
+    // (4:5, the thumbnail crop, if a video's metadata hasn't arrived yet).
     const img = from.querySelector("img");
-    const ratio = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 4 / 5;
+    const vid = from.querySelector("video");
+    const ratio = vid?.videoWidth
+      ? vid.videoWidth / vid.videoHeight
+      : img?.naturalWidth
+        ? img.naturalWidth / img.naturalHeight
+        : 4 / 5;
     const maxW = innerWidth * 0.9 - FRAME;
     const maxH = innerHeight * 0.86 - FRAME - (caption ? CAPTION : 0);
     const h = Math.min(maxH, maxW / ratio);
@@ -76,6 +86,17 @@ export function StampZoom({ src, alt, caption, tilt, id, children }: StampZoomPr
   useLayoutEffect(() => {
     if (!zoom) return;
     dialog.current!.showModal();
+    // Still inside the click's user activation (layout effect of a click
+    // update), so sound is allowed; pick up where the thumbnail loop was.
+    // If the browser still refuses, play muted rather than not at all.
+    const v = clip.current;
+    if (v) {
+      v.currentTime = zoom.from.querySelector("video")?.currentTime ?? 0;
+      v.play().catch(() => {
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    }
     const d = duration();
     card.current!.animate(flight(zoom), { duration: d, easing: EASE });
     fade(card.current!, true, d * 0.3);
@@ -135,7 +156,17 @@ export function StampZoom({ src, alt, caption, tilt, id, children }: StampZoomPr
             <div ref={card} className="stamp-zoom-card">
               <div className="stamp">
                 <div className="relative overflow-hidden" style={{ width: zoom.w, height: zoom.h }}>
-                  {src ? (
+                  {src && video ? (
+                    <video
+                      ref={clip}
+                      src={src}
+                      poster={poster}
+                      aria-label={alt}
+                      loop
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
+                  ) : src ? (
                     <>
                       {/* Same URL as the thumbnail (cached), shown until the sharp one loads. */}
                       <Image src={src} alt="" fill sizes="200px" className="object-cover" />

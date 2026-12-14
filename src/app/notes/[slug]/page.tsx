@@ -41,7 +41,8 @@ export default async function NotePage({
 
   const plot = getPlot(note.plotSlug);
   const accent = plot?.accent ?? "#b0573f";
-  const mdxComponents = createMdxComponents(accent);
+  const isLife = note.plotSlug === "life";
+  const mdxComponents = createMdxComponents(accent, { chapters: isLife });
   const { older, newer } = getAdjacentNotes(note);
 
   return (
@@ -81,7 +82,19 @@ export default async function NotePage({
         <span>{note.readTime}</span>
       </div>
 
-      {note.plotSlug === "life" ? (
+      {isLife && note.chapters.length >= 2 && (
+        /* Outside the article: at >=1200px `.scrapbook > *` is forced into the
+           centre grid column. */
+        <nav className="chapter-index" aria-label="Chapters">
+          {note.chapters.map((title, i) => (
+            <a key={i} href={`#chapter-${i + 1}`}>
+              {title}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      {isLife ? (
         /* Life notes read as a scrapbook: one centred column, Stamps hung in
            the gutters beside their paragraph (globals.css, .scrapbook). The
            margin line rides in the right gutter like a pencilled note, so the
