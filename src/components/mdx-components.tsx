@@ -5,7 +5,10 @@ import { Mark, Photo, Stamp } from "./note-photos";
  * phase 1 look: JetBrains Mono uppercase section accents, prose paragraphs, and
  * accent-colored inline (wiki)links. The drop cap is CSS-only, applied via
  * `::first-letter` in globals.css — no component needed for it. */
-export function createMdxComponents(accent: string): MDXComponents {
+export function createMdxComponents(
+  accent: string,
+  { chapters = false }: { chapters?: boolean } = {},
+): MDXComponents {
   /* A note body's sections sit under the page's own h1 (the note title), so
      they render as h2 whatever level the author typed. Both keys map here on
      purpose: today's placeholder notes all use `###`, but `##` is the level a
@@ -23,7 +26,11 @@ export function createMdxComponents(accent: string): MDXComponents {
     Stamp,
     Photo,
     Mark,
-    h2: section,
+    // Life notes: `##` is a numbered chapter, styled by `.scrapbook h2.chapter`
+    // (globals.css). No utilities here: they'd outrank that component-layer CSS.
+    h2: chapters
+      ? (props: React.ComponentProps<"h2">) => <h2 className="chapter" {...props} />
+      : section,
     h3: section,
     p: (props) => <p className="mb-[26px] last:mb-0" {...props} />,
     a: (props) => (

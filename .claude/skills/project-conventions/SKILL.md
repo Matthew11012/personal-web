@@ -667,3 +667,11 @@ Traps hit building it:
 - `Draggable` keeps `position` in CSS, not inline, so the gutter rule can
   override it to `absolute`. Drag is pointer events, not motion `drag` —
   providers load `domAnimation`, which has no drag feature.
+
+Chapters: in a life note, `##` renders as a numbered chapter (`h2.chapter`,
+Roman numeral via CSS counter on `.scrapbook`); `###` keeps the mono label.
+`rehypeChapterIds` (src/lib/chapters.ts) gives every h2 `id="chapter-N"`, and
+the transform's `extractChapters` reads the same titles from the raw MDX for
+the index nav (shown at 2+ chapters, outside the article so the grid doesn't
+grab it). The two count independently: ATX `##` only. Changing the plugin
+means bumping the `#chapters-vN` tag in the compileMDX cache key.

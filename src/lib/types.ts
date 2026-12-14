@@ -43,6 +43,7 @@ export interface Note {
   excerpt: string; // italic lede, used on home cards
   mdx: string; // compiled MDX (mdx-bundler code string), rendered via <MDXContent>
   margin: string;
+  chapters: string[]; // `## ` titles in order; ids are chapter-1..N
   draft: boolean;
   featured: boolean;
   backlinks: Backlink[];

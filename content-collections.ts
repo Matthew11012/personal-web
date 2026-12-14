@@ -3,6 +3,7 @@ import type { Context } from "@content-collections/core";
 import { compileMDX } from "@content-collections/mdx";
 import readingTime from "reading-time";
 import { z } from "zod";
+import { extractChapters, rehypeChapterIds } from "./src/lib/chapters";
 import { PLOTS, WORKSHOP_ACCENT } from "./src/lib/plots";
 import { extractWikilinkTargets, remarkWikilink } from "./src/lib/wikilink";
 import type { NoteDoc, ProjectDoc, ResultFigure, ProjectLink } from "./src/lib/types";
@@ -174,8 +175,11 @@ const notes = defineCollection({
             },
           ],
         ],
+        rehypePlugins: [rehypeChapterIds],
       },
-      slugFingerprint,
+      // The cache key doesn't see plugin changes; bump the tag when
+      // rehypeChapterIds changes so warm-cache output isn't served stale.
+      `${slugFingerprint}#chapters-v1`,
     );
 
     const stats = readingTime(doc.content);
@@ -197,6 +201,7 @@ const notes = defineCollection({
       draft: doc.draft,
       featured: doc.featured,
       mdx,
+      chapters: extractChapters(doc.content),
       linkTargets,
     };
   },

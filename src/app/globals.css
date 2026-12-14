@@ -515,6 +515,59 @@ button:active {
     position: relative;
     max-width: 62ch;
     margin-inline: auto;
+    counter-reset: c;
+  }
+
+  /* Chapters: `##` in a life note (mdx-components.tsx). Plain class, no
+     utilities, so these rules win. scroll-margin clears the sticky header
+     (<lg only, ~64px tall; harmless margin above that). */
+  .scrapbook h2.chapter {
+    counter-increment: c;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(30px, 2.8vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    border-top: 1px solid var(--rule);
+    padding-top: 28px;
+    margin: 48px 0 16px;
+    scroll-margin-top: 88px;
+  }
+  .scrapbook h2.chapter::before {
+    content: counter(c, upper-roman);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--acc);
+    margin-bottom: 10px;
+  }
+
+  /* Chapter jump list, after the meta line (page.tsx). Same rule colour as it. */
+  .chapter-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    counter-reset: t;
+  }
+  .chapter-index a {
+    color: var(--dim);
+    text-decoration: none;
+    counter-increment: t;
+  }
+  .chapter-index a::before {
+    content: counter(t, upper-roman) "\00a0\00a0";
+    color: var(--acc);
+  }
+  .chapter-index a:hover {
+    color: var(--ink);
+    text-decoration: underline;
   }
 
   /* <Mark to> phrases and the StampLinks line (stamp-links.tsx). */
