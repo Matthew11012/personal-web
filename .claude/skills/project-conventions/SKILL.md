@@ -659,7 +659,7 @@ Traps hit building it:
 - **Grid auto-placement attaches a column-3 item to the row of the element
   BEFORE it** (the cursor only moves forward). So gutter anchors span
   `1 / -1` at zero height and offset the print with
-  `calc(50% + 31ch + var(--gap))` instead of sitting in columns 1/3. Any `ch`
+  `calc(50% + var(--measure) / 2 + var(--gap))` instead of sitting in columns 1/3. Any `ch`
   in that offset must resolve on an element at the prose font-size — wrap
   smaller text (margin-copy is 14px) in a plain div.
 - **Don't put z-index on the anchor.** It makes each anchor a stacking
@@ -667,3 +667,18 @@ Traps hit building it:
 - `Draggable` keeps `position` in CSS, not inline, so the gutter rule can
   override it to `absolute`. Drag is pointer events, not motion `drag` —
   providers load `domAnimation`, which has no drag feature.
+
+Chapters: in a life note, `##` renders as a numbered chapter (`h2.chapter`,
+Roman numeral via CSS counter on `.scrapbook`); `###` keeps the mono label.
+`rehypeChapterIds` (src/lib/chapters.ts) gives every h2 `id="chapter-N"`, and
+the transform's `extractChapters` reads the same titles from the raw MDX for
+the index nav (shown at 2+ chapters, outside the article so the grid doesn't
+grab it). The two count independently: ATX `##` only. Changing the plugin
+means bumping the `#chapters-vN` tag in the compileMDX cache key.
+
+Note media: every Stamp/Photo/slide renders through `Pic` (note-photos.tsx), so a
+new media kind belongs there. Video is detected by `src` extension (`isVideo`),
+which must stay in that server file: a helper exported from a "use client"
+module can't be called from a server component. A stamp zoom's video plays
+unmuted only because `play()` runs in the click's layout effect (inside user
+activation). Moving it to a plain effect or a timeout loses the sound.

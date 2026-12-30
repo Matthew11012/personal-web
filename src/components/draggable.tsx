@@ -80,6 +80,10 @@ export function Draggable({ tilt, label, className = "", onTap, linkId, children
         tapped.current = false;
         onTap(e.currentTarget);
       }}
+      // A real photo is an <img>, which the browser drags natively (ghost image)
+      // and then cancels our pointer stream. Placeholders have no img, so they
+      // never hit this.
+      onDragStart={(e) => e.preventDefault()}
       onPointerCancel={() => {
         grab.current = null;
         setLifted(false);
